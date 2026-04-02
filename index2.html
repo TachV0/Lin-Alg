@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Линейная алгебра — Интерактивный тест</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --primary-light: #a5b4fc;
+            --primary-glow: rgba(99,102,241,0.3);
+            --success: #10b981;
+            --success-bg: #d1fae5;
+            --error: #ef4444;
+            --error-bg: #fee2e2;
+            --warning: #f59e0b;
+            --bg: #0a0e1a;
+            --bg-card: #141a2e;
+            --bg-card-2: #1a2240;
+            --bg-hover: #1e2a4a;
+            --text: #e8ecf4;
+            --text-secondary: #8892a8;
+            --border: #252e48;
+            --border-light: #3a4568;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ─── Animated BG ─── */
+        .bg-anim {
+            position: fixed; inset: 0; z-index: 0;
+            pointer-events: none; overflow: hidden;
+        }
+        .bg-anim .orb {
+            position: absolute; border-radius: 50%; filter: blur(80px);
+            animation: orbFloat 25s ease-in-out infinite;
+        }
+        .bg-anim .orb:nth-child(1){width:500px;height:500px;background:rgba(99,102,241,.12);top:-15%;left:-10%;animation-delay:0s}
+        .bg-anim .orb:nth-child(2){width:400px;height:400px;background:rgba(236,72,153,.1);bottom:-10%;right:-5%;animation-delay:-8s}
+        .bg-anim .orb:nth-child(3){width:350px;height:350px;background:rgba(16,185,129,.08);top:40%;left:60%;animation-delay:-16s}
+
+        @keyframes orbFloat {
+            0%,100%{transform:translate(0,0) scale(1)}
+            33%{transform:translate(60px,-40px) scale(1.1)}
+            66%{transform:translate(-40px,50px) scale(.9)}
+        }
+
+        /* ─── Layout ─── */
+        .app { position: relative; z-index: 1; }
+
+        .top-bar {
+            backdrop-filter: blur(20px);
+            background: rgba(10,14,26,.85);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 24px;
+            display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 100;
+        }
+        .top-bar .logo {
+            font-weight: 800; font-size: 1.15em;
+            background: linear-gradient(135deg,#818cf8,#c084fc);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .top-bar .variant-badge {
+            padding: 4px 14px; border-radius: 100px; font-size: .8em; font-weight: 700;
+            background: rgba(99,102,241,.15); color: var(--primary-light); border: 1px solid rgba(99,102,241,.25);
+        }
+
+        .container { max-width: 920px; margin: 0 auto; padding: 20px 16px 60px; }
+
+        /* ─── Header ─── */
+        .hero { text-align: center; padding: 36px 0 28px; }
+        .hero h1 {
+            font-size: clamp(1.8em,5vw,2.8em); font-weight: 900;
+            background: linear-gradient(135deg,#818cf8 0%,#c084fc 50%,#f0abfc 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            letter-spacing: -.03em; line-height: 1.2; margin-bottom: 8px;
+        }
+        .hero p { color: var(--text-secondary); font-size: 1.05em; font-weight: 300; }
+
+        /* ─── Tabs ─── */
+        .tabs {
+            display: flex; gap: 6px; justify-content: center;
+            margin-bottom: 28px; flex-wrap: wrap;
+        }
+        .tab {
+            padding: 10px 22px; border-radius: 10px; font-size: .88em; font-weight: 600;
+            border: 1px solid var(--border); background: var(--bg-card);
+            color: var(--text-secondary); cursor: pointer; transition: all .25s;
+        }
+        .tab:hover { border-color: var(--primary); color: var(--text); transform: translateY(-1px); }
+        .tab.active {
+            background: var(--primary); border-color: var(--primary); color: #fff;
+            box-shadow: 0 4px 20px var(--primary-glow);
+        }
+
+        /* ─── Screens ─── */
+        .screen { display: none; animation: fadeUp .45s ease; }
+        .screen.active { display: block; }
+        @keyframes fadeUp { from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)} }
+
+        /* ─── Settings ─── */
+        .panel {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 16px; padding: 22px 24px; margin-bottom: 22px;
+        }
+        .panel h3 { font-size: 1.05em; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+        .settings-grid {
+            display: grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr));
+            gap: 14px;
+        }
+        .field label { display: block; font-size: .82em; color: var(--text-secondary); margin-bottom: 6px; font-weight: 500; }
+        .field select {
+            width: 100%; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--border);
+            background: var(--bg); color: var(--text); font-family: inherit; font-size: .9em;
+            cursor: pointer; transition: border .2s;
+        }
+        .field select:focus { outline: none; border-color: var(--primary); }
+
+        /* ─── Topic Cards ─── */
+        .sel-actions { display: flex; gap: 8px; justify-content: center; margin-bottom: 14px; }
+        .sel-actions button {
+            padding: 6px 16px; border-radius: 8px; border: 1px solid var(--border);
+            background: var(--bg-card); color: var(--text-secondary); cursor: pointer;
+            font-family: inherit; font-size: .82em; transition: all .2s;
+        }
+        .sel-actions button:hover { border-color: var(--primary); color: var(--text); }
+
+        .topics-grid {
+            display: grid; grid-template-columns: repeat(auto-fill,minmax(265px,1fr));
+            gap: 14px; margin-bottom: 24px;
+        }
+        .topic-card {
+            background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px;
+            padding: 18px; cursor: pointer; transition: all .3s; position: relative; overflow: hidden;
+        }
+        .topic-card::after {
+            content:''; position: absolute; top:0; left:0; right:0; height: 3px;
+            background: linear-gradient(90deg,#818cf8,#c084fc); opacity: 0; transition: opacity .3s;
+        }
+        .topic-card:hover { border-color: var(--primary-light); transform: translateY(-3px);
+            box-shadow: 0 6px 24px rgba(99,102,241,.12); }
+        .topic-card:hover::after { opacity: 1; }
+        .topic-card.selected { border-color: var(--primary); background: rgba(99,102,241,.07); }
+        .topic-card.selected::after { opacity: 1; }
+
+        .tc-num {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 30px; height: 30px; border-radius: 8px; font-weight: 800; font-size: .82em;
+            background: linear-gradient(135deg,#818cf8,#c084fc); color: #fff; margin-bottom: 8px;
+        }
+        .topic-card h4 { font-size: .92em; font-weight: 600; margin-bottom: 4px; line-height: 1.4; }
+        .topic-card p { font-size: .78em; color: var(--text-secondary); line-height: 1.45; }
+        .tc-check {
+            position: absolute; top: 14px; right: 14px; width: 22px; height: 22px;
+            border-radius: 6px; border: 2px solid var(--border); display: flex;
+            align-items: center; justify-content: center; transition: all .25s; font-size: 12px;
+        }
+        .topic-card.selected .tc-check { background: var(--primary); border-color: var(--primary); color: #fff; }
+        .topic-card.selected .tc-check::after { content: '✓'; font-weight: 800; }
+
+        /* ─── Buttons ─── */
+        .btn {
+            padding: 13px 28px; border-radius: 11px; border: none;
+            font-family: inherit; font-size: .95em; font-weight: 600;
+            cursor: pointer; transition: all .25s; display: inline-flex;
+            align-items: center; gap: 8px; user-select: none;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg,#6366f1,#8b5cf6);
+            color: #fff; box-shadow: 0 4px 18px var(--primary-glow);
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 24px var(--primary-glow); }
+        .btn-primary:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+        .btn-secondary { background: var(--bg-card); color: var(--text); border: 1px solid var(--border); }
+        .btn-secondary:hover { border-color: var(--primary); background: var(--bg-hover); }
+        .btn-center { display: flex; justify-content: center; gap: 12px; margin-top: 20px; flex-wrap: wrap; }
+
+        /* ─── Quiz ─── */
+        .quiz-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: .88em; }
+        .q-counter { font-weight: 700; color: var(--text); }
+        .q-topic { padding: 3px 12px; border-radius: 100px; background: rgba(99,102,241,.12); color: var(--primary-light); font-size: .82em; font-weight: 500; }
+        .timer-display { display: flex; align-items: center; gap: 5px; font-weight: 700; color: var(--warning); }
+
+        .progress-track { background: var(--bg-card); border-radius: 100px; height: 6px; margin-bottom: 22px; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg,#6366f1,#a78bfa); border-radius: 100px; transition: width .5s ease; }
+
+        .q-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 18px; padding: 28px 26px; margin-bottom: 18px;
+        }
+        .q-card h2 { font-size: 1.12em; font-weight: 600; margin-bottom: 22px; line-height: 1.65; }
+
+        .opts { display: flex; flex-direction: column; gap: 10px; }
+        .opt {
+            padding: 14px 18px; border-radius: 11px; border: 2px solid var(--border);
+            background: var(--bg); cursor: pointer; transition: all .25s;
+            font-size: .93em; line-height: 1.5; display: flex; align-items: flex-start; gap: 12px;
+        }
+        .opt:hover:not(.locked) { border-color: var(--primary); background: rgba(99,102,241,.04); }
+        .opt.picked { border-color: var(--primary); background: rgba(99,102,241,.08); }
+        .opt.right { border-color: var(--success); background: var(--success-bg); color: #064e3b; }
+        .opt.wrong { border-color: var(--error); background: var(--error-bg); color: #991b1b; }
+        .opt.locked { cursor: default; }
+
+        .opt-ltr {
+            display: inline-flex; align-items: center; justify-content: center;
+            min-width: 30px; height: 30px; border-radius: 7px;
+            background: var(--bg-card-2); font-weight: 700; font-size: .82em; flex-shrink: 0;
+        }
+        .opt.right .opt-ltr { background: var(--success); color: #fff; }
+        .opt.wrong .opt-ltr { background: var(--error); color: #fff; }
+        .opt.picked .opt-ltr { background: var(--primary); color: #fff; }
+
+        .expl {
+            margin-top: 14px; padding: 14px 18px; border-radius: 11px;
+            background: rgba(99,102,241,.06); border-left: 4px solid var(--primary);
+            font-size: .88em; line-height: 1.65; color: var(--text-secondary);
+            animation: fadeUp .35s ease;
+        }
+        .expl strong { color: var(--text); }
+
+        /* ─── Mini-map (question dots) ─── */
+        .qmap {
+            display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
+            margin-bottom: 20px;
+        }
+        .qmap .dot {
+            width: 32px; height: 32px; border-radius: 8px; font-size: .75em; font-weight: 700;
+            display: flex; align-items: center; justify-content: center;
+            border: 1px solid var(--border); background: var(--bg-card);
+            cursor: pointer; transition: all .2s; color: var(--text-secondary);
+        }
+        .qmap .dot:hover { border-color: var(--primary); }
+        .qmap .dot.cur { border-color: var(--primary); background: var(--primary); color: #fff; }
+        .qmap .dot.done-ok { background: rgba(16,185,129,.15); border-color: var(--success); color: var(--success); }
+        .qmap .dot.done-bad { background: rgba(239,68,68,.15); border-color: var(--error); color: var(--error); }
+        .qmap .dot.done-neutral { background: rgba(99,102,241,.1); border-color: var(--primary); color: var(--primary-light); }
+
+        /* ─── Results ─── */
+        .res-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 20px; padding: 36px; text-align: center;
+        }
+        .score-ring {
+            width: 170px; height: 170px; border-radius: 50%;
+            margin: 0 auto 22px; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; position: relative;
+        }
+        .score-ring svg { position: absolute; top:0; left:0; transform: rotate(-90deg); }
+        .score-ring .sv { font-size: 2.8em; font-weight: 900; z-index: 1; }
+        .score-ring .sl { font-size: .88em; color: var(--text-secondary); z-index: 1; }
+
+        .res-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin: 22px 0; }
+        .rs { padding: 14px; border-radius: 11px; background: var(--bg); }
+        .rs .rv { font-size: 1.4em; font-weight: 700; }
+        .rs .rl { font-size: .78em; color: var(--text-secondary); margin-top: 3px; }
+        .rs-ok .rv { color: var(--success); }
+        .rs-bad .rv { color: var(--error); }
+        .rs-all .rv { color: var(--primary-light); }
+
+        .grade {
+            font-size: 1.2em; font-weight: 700; margin: 14px 0;
+            padding: 10px 24px; border-radius: 11px; display: inline-block;
+        }
+        .g-exc { background: rgba(16,185,129,.12); color: var(--success); }
+        .g-good { background: rgba(99,102,241,.12); color: var(--primary-light); }
+        .g-ok { background: rgba(245,158,11,.12); color: var(--warning); }
+        .g-bad { background: rgba(239,68,68,.12); color: var(--error); }
+
+        .review { margin-top: 28px; text-align: left; }
+        .review h3 { text-align: center; margin-bottom: 14px; }
+        .rev-item {
+            background: var(--bg); border: 1px solid var(--border);
+            border-radius: 11px; padding: 18px; margin-bottom: 10px;
+        }
+        .rev-item.rv-ok { border-left: 4px solid var(--success); }
+        .rev-item.rv-bad { border-left: 4px solid var(--error); }
+        .rev-q { font-weight: 600; margin-bottom: 6px; font-size: .95em; }
+        .rev-a { font-size: .87em; color: var(--text-secondary); line-height: 1.6; }
+        .rev-a .ct { color: var(--success); font-weight: 600; }
+        .rev-a .it { color: var(--error); font-weight: 600; }
+
+        .hidden { display: none !important; }
+
+        /* ─── Confetti ─── */
+        .confetti-box { position: fixed; inset: 0; pointer-events: none; z-index: 9999; overflow: hidden; }
+        .conf {
+            position: absolute; top: -12px;
+            animation: confDrop 3s ease-in forwards;
+        }
+        @keyframes confDrop {
+            0%{transform:translateY(0) rotate(0);opacity:1}
+            100%{transform:translateY(105vh) rotate(720deg);opacity:0}
+        }
+
+        @keyframes shake {
+            0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}
+        }
+        .shake { animation: shake .4s ease; }
+
+        /* ─── Variant selector ─── */
+        .variant-selector {
+            display: flex; gap: 10px; justify-content: center; margin-bottom: 24px;
+        }
+        .var-btn {
+            padding: 12px 32px; border-radius: 12px; font-size: 1em; font-weight: 700;
+            border: 2px solid var(--border); background: var(--bg-card);
+            color: var(--text-secondary); cursor: pointer; transition: all .3s;
+            min-width: 100px;
+        }
+        .var-btn:hover { border-color: var(--primary); color: var(--text); transform: translateY(-2px); }
+        .var-btn.active {
+            border-color: transparent; color: #fff;
+            box-shadow: 0 4px 20px rgba(0,0,0,.3);
+        }
+        .var-btn.va.active { background: linear-gradient(135deg,#6366f1,#8b5cf6); }
+        .var-btn.vb.active { background: linear-gradient(135deg,#f59e0b,#f97316); }
+        .var-btn.vc.active { background: linear-gradient(135deg,#10b981,#14b8a6); }
+
+        /* ─── Responsive ─── */
+        @media(max-width:640px){
+            .hero h1{font-size:1.6em}
+            .topics-grid{grid-template-columns:1fr}
+            .res-stats{grid-template-columns:1fr}
+            .q-card{padding:18px}
+            .res-card{padding:22px}
+            .top-bar{padding:10px 14px}
+        }
+
+        ::-webkit-scrollbar{width:7px}
+        ::-webkit-scrollbar-track{background:var(--bg)}
+        ::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+        ::-webkit-scrollbar-thumb:hover{background:var(--primary)}
+    </style>
+</head>
+<body>
+
+<div class="bg-anim"><div class="orb"></div><div class="orb"></div><div class="orb"></div></div>
+
+<div class="app">
+    <div class="top-bar">
+        <span class="logo">📐 LinAlg Test</span>
+        <span class="variant-badge" id="varBadge">Вариант A</span>
+    </div>
+
+    <div class="container">
+        <div class="hero">
+            <h1>Линейная алгебра</h1>
+            <p>Интерактивный тест · 14 тем · 90+ вопросов · 3 варианта</p>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active" onclick="goScreen('menu')">📋 Меню</div>
+            <div class="tab" onclick="goScreen('quiz')" id="tabQuiz">📝 Тест</div>
+            <div class="tab" onclick="goScreen('results')" id="tabRes">📊 Результаты</div>
+        </div>
+
+        <!-- ═══ MENU ═══ -->
+        <div class="screen active" id="scr-menu">
+
+            <div class="panel">
+                <h3>🎯 Выберите вариант</h3>
+                <div class="variant-selector">
+                    <button class="var-btn va active" onclick="setVariant('A')">Вариант A</button>
+                    <button class="var-btn vb" onclick="setVariant('B')">Вариант B</button>
+                    <button class="var-btn vc" onclick="setVariant('C')">Вариант C</button>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h3>⚙️ Настройки</h3>
+                <div class="settings-grid">
+                    <div class="field">
+                        <label>Кол-во вопросов</label>
+                        <select id="cfgCount">
+                            <option value="5">5</option>
+                            <option value="10" selected>10</option>
+                            <option value="15">15</option>
+                            <option value="20">20</option>
+                            <option value="0">Все по выбранным темам</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Режим</label>
+                        <select id="cfgMode">
+                            <option value="practice">Практика (с пояснениями)</option>
+                            <option value="exam">Экзамен</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Таймер (мин, 0 = выкл)</label>
+                        <select id="cfgTimer">
+                            <option value="0" selected>Без таймера</option>
+                            <option value="5">5 мин</option>
+                            <option value="10">10 мин</option>
+                            <option value="15">15 мин</option>
+                            <option value="20">20 мин</option>
+                            <option value="30">30 мин</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sel-actions">
+                <button onclick="selAll()">Выбрать все</button>
+                <button onclick="selNone()">Снять все</button>
+            </div>
+
+            <div class="topics-grid" id="topGrid"></div>
+
+            <div class="btn-center">
+                <button class="btn btn-primary" onclick="launch()">🚀 Начать тест</button>
+            </div>
+        </div>
+
+        <!-- ═══ QUIZ ═══ -->
+        <div class="screen" id="scr-quiz">
+            <div class="quiz-bar">
+                <span class="q-counter" id="elCounter">1 / 10</span>
+                <span class="q-topic" id="elTopic">Тема</span>
+                <span class="timer-display hidden" id="elTimer">⏱ 10:00</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="elProg" style="width:0"></div></div>
+            <div class="qmap" id="elMap"></div>
+            <div id="elQuestion"></div>
+            <div class="btn-center" id="elBtns">
+                <button class="btn btn-secondary" onclick="goPrev()" id="btnPrev">← Назад</button>
+                <button class="btn btn-primary" onclick="goNext()" id="btnNext">Далее →</button>
+            </div>
+        </div>
+
+        <!-- ═══ RESULTS ═══ -->
+        <div class="screen" id="scr-results"><div id="elResults"></div></div>
+    </div>
+</div>
+
+<div class="confetti-box" id="confBox"></div>
+
+<script>
+// ══════════════════════════════════════════════════
+//  FULL QUESTION BANK — Variants A, B, C
+// ══════════════════════════════════════════════════
+
+const QB = {
+// ─────── VARIANT A ───────
+A: [
+// T1 Линейные пространства
+{t:1,tn:"Линейные пространства",q:"Какое из следующих множеств НЕ является линейным пространством?",o:["Множество всех многочленов степени ≤ n","Множество всех многочленов степени ровно n","Множество всех матриц m×n","Множество решений однородной СЛАУ"],c:1,e:"Множество многочленов степени ровно n не замкнуто: сумма может понизить степень. Нулевой многочлен тоже не входит."},
+{t:1,tn:"Линейные пространства",q:"Сколько аксиом в определении линейного пространства?",o:["4","6","8","10"],c:2,e:"8 аксиом: 4 на сложение (коммутативность, ассоциативность, нуль, противоположный) и 4 на умножение на скаляр."},
+{t:1,tn:"Линейные пространства",q:"Какое следствие аксиом верно: 0·v = ?",o:["v","0 (нулевой вектор)","−v","не определено"],c:1,e:"Из аксиом следует 0·v = 0̄ для любого вектора v."},
+{t:1,tn:"Линейные пространства",q:"Нулевой вектор в линейном пространстве:",o:["Может отсутствовать","Единственный","Их может быть несколько","Зависит от поля"],c:1,e:"Нулевой вектор единственный — это следует из аксиом."},
+
+// T2 Линейная зависимость
+{t:2,tn:"Линейная зависимость",q:"Система линейно зависима ⇔ существует:",o:["Тривиальная комбинация = 0","Нетривиальная комбинация = 0","Вектор длины 0","Ортогональная пара"],c:1,e:"Линейная зависимость означает существование нетривиальной комбинации, равной нулю."},
+{t:2,tn:"Линейная зависимость",q:"Система, содержащая нулевой вектор:",o:["Линейно независима","Линейно зависима","Зависит от остальных","Не определена"],c:1,e:"Нулевой вектор делает систему зависимой: 1·0̄ + 0·v₂ + ... = 0̄."},
+{t:2,tn:"Линейная зависимость",q:"Подсистема линейно независимой системы:",o:["Всегда линейно независима","Может быть зависимой","Не определена","Является базисом"],c:0,e:"Любая подсистема независимой системы независима."},
+{t:2,tn:"Линейная зависимость",q:"В ℝ³ максимум линейно независимых векторов:",o:["2","3","4","∞"],c:1,e:"dim ℝ³ = 3, поэтому максимум 3 линейно независимых вектора."},
+
+// T3 Линейная оболочка
+{t:3,tn:"Линейная оболочка",q:"ℒ(S) — это:",o:["Ортогональное дополнение S","Множество всех линейных комбинаций S","Множество базисов","Ядро оператора"],c:1,e:"Линейная оболочка — множество всех линейных комбинаций системы S."},
+{t:3,tn:"Линейная оболочка",q:"ℒ(∅) равна:",o:["Всему пространству","{0}","Пустому множеству","Не определена"],c:1,e:"Линейная оболочка пустого множества — нулевое подпространство {0}."},
+{t:3,tn:"Линейная оболочка",q:"Если S₁ ⊆ S₂, то:",o:["ℒ(S₁) ⊇ ℒ(S₂)","ℒ(S₁) ⊆ ℒ(S₂)","ℒ(S₁) = ℒ(S₂)","Нет связи"],c:1,e:"Больше генераторов — больше (или столько же) линейных комбинаций."},
+
+// T4 Лемма
+{t:4,tn:"Лемма о лин. зависимости",q:"Лемма: если m векторов — комбинации n, и m > n, то:",o:["m векторов линейно зависимы","m векторов линейно независимы","Ранг = m","Система — базис"],c:0,e:"Лемма Штейница: m > n линейных комбинаций n векторов линейно зависимы."},
+{t:4,tn:"Лемма о лин. зависимости",q:"Следствие леммы: все базисы содержат:",o:["Одинаковое число элементов","Разное число элементов","Только один элемент","Бесконечно элементов"],c:0,e:"Из леммы следует равномощность всех базисов конечномерного пространства."},
+{t:4,tn:"Лемма о лин. зависимости",q:"В n-мерном пространстве n+1 вектор всегда:",o:["Базис","Линейно зависимы","Линейно независимы","Порождают пространство"],c:1,e:"Любые n+1 векторов зависимы в n-мерном пространстве."},
+
+// T5 Конечномерные
+{t:5,tn:"Конечномерные пространства",q:"Базис — это:",o:["Любая порождающая система","Любая независимая система","Линейно независимая порождающая система","Любое подмножество"],c:2,e:"Базис = линейно независимая система, порождающая всё пространство."},
+{t:5,tn:"Конечномерные пространства",q:"Разложение по базису:",o:["Существует, не единственно","Единственно, может не существовать","Существует и единственно","Зависит от базиса"],c:2,e:"Существование — базис порождает; единственность — базис линейно независим."},
+{t:5,tn:"Конечномерные пространства",q:"dim ℝᵐˣⁿ = ?",o:["m+n","mn","max(m,n)","min(m,n)"],c:1,e:"Базис — mn матричных единиц Eᵢⱼ, значит размерность mn."},
+{t:5,tn:"Конечномерные пространства",q:"Линейно независимую систему можно:",o:["Сократить до базиса","Дополнить до базиса","Только оставить","Обязательно расширить"],c:1,e:"Теорема о дополнении: любая ЛНЗ система дополняется до базиса."},
+
+// T6 Подпространства
+{t:6,tn:"Подпространства",q:"W ⊆ V — подпространство ⇔:",o:["W ≠ ∅","W замкнуто по сложению","W непусто и замкнуто по обеим операциям","W содержит базис V"],c:2,e:"Подпространство: непустое подмножество, замкнутое по сложению и умножению на скаляр."},
+{t:6,tn:"Подпространства",q:"Формула Грассмана:",o:["dim(F+G) = dim F + dim G","dim(F+G) = dim F + dim G − dim(F∩G)","dim(F∩G) = dim F + dim G","dim(F+G) = dim F · dim G"],c:1,e:"dim(F+G) = dim F + dim G − dim(F∩G) — формула Грассмана."},
+{t:6,tn:"Подпространства",q:"F + G — прямая сумма ⇔:",o:["dim(F+G) = dim F · dim G","F ∩ G = {0}","F = G","F ⊆ G"],c:1,e:"Прямая сумма: пересечение тривиально — только нулевой вектор."},
+{t:6,tn:"Подпространства",q:"Пересечение подпространств является:",o:["Пустым множеством","Подпространством","Не подпространством","Всем V"],c:1,e:"Пересечение любого числа подпространств — подпространство."},
+
+// T7 Линейные отображения
+{t:7,tn:"Линейные отображения",q:"φ: V→W линейно ⇔:",o:["φ(u+v) = φ(u)+φ(v)","φ(αv) = αφ(v)","Оба А и Б","φ сохраняет длины"],c:2,e:"Линейность: φ(αu+βv) = αφ(u)+βφ(v) — сохранение обеих операций."},
+{t:7,tn:"Линейные отображения",q:"Линейное отображение определяется:",o:["Значениями на всех векторах","Образами базисных векторов","Только ядром","Рангом"],c:1,e:"Зная образы базиса, восстанавливаем φ(v) для любого v."},
+{t:7,tn:"Линейные отображения",q:"Композиция линейных отображений:",o:["Линейна","Нелинейна","Не определена","Только для квадратных"],c:0,e:"Композиция линейных отображений линейна."},
+
+// T8 Ядро и образ
+{t:8,tn:"Ядро и образ",q:"ker φ = ?",o:["{w: ∃v, φ(v)=w}","{v: φ(v)=0}","{v: φ(v)=v}","Im φ"],c:1,e:"Ядро — все векторы, отображающиеся в нуль."},
+{t:8,tn:"Ядро и образ",q:"dim ker φ + dim Im φ = ?",o:["dim W","dim V","dim ker φ","n²"],c:1,e:"Формула ранга-дефекта: dim ker φ + dim Im φ = dim V."},
+{t:8,tn:"Ядро и образ",q:"φ инъективно ⇔:",o:["Im φ = W","ker φ = {0}","ker φ = V","dim V = dim W"],c:1,e:"Инъективность линейного отображения ⇔ тривиальность ядра."},
+
+// T9 Изоморфизмы
+{t:9,tn:"Изоморфизмы",q:"Два конечномерных пространства над одним полем изоморфны ⇔:",o:["Содержат одинаковые элементы","Одинаковая размерность","Существует линейное отображение","Оба — подпространства ℝⁿ"],c:1,e:"Критерий изоморфности: совпадение размерностей."},
+{t:9,tn:"Изоморфизмы",q:"𝕁_f : L → 𝕂ⁿ сопоставляет вектору:",o:["Его длину","Столбец координат в базисе f","Образ при φ","Матрицу оператора"],c:1,e:"Стандартный изоморфизм: вектор → столбец координат."},
+{t:9,tn:"Изоморфизмы",q:"Обратное к изоморфизму:",o:["Нелинейно","Изоморфизм","Проекция","Не существует"],c:1,e:"Обратное к изоморфизму — тоже изоморфизм."},
+
+// T10 Изображающая матрица
+{t:10,tn:"Изображающая матрица",q:"j-й столбец изображающей матрицы:",o:["Координаты eⱼ в базисе f","Координаты φ(eⱼ) в базисе f","Собственный вектор","Коэфф. хар. полинома"],c:1,e:"Столбцы матрицы — координаты образов базисных векторов."},
+{t:10,tn:"Изображающая матрица",q:"Матрица композиции = ?",o:["Сумма матриц","Произведение матриц","Транспонирование","Обратная"],c:1,e:"Матрица композиции равна произведению матриц."},
+{t:10,tn:"Изображающая матрица",q:"Матрица оператора φ: V→V (dim V=n) имеет размер:",o:["n×1","1×n","n×n","(n+1)×(n+1)"],c:2,e:"Квадратная n×n — по одному столбцу на каждый базисный вектор."},
+
+// T11 Замена базиса
+{t:11,tn:"Замена базиса",q:"Матрица перехода от e к e' — столбцы:",o:["Координаты e'ⱼ в базисе e","Координаты eⱼ в базисе e'","Единичная матрица","Диагональная"],c:0,e:"j-й столбец S = координаты нового базисного вектора e'ⱼ в старом базисе e."},
+{t:11,tn:"Замена базиса",q:"Координаты при замене: x' = ?",o:["Sx","S⁻¹x","Sᵀx","x"],c:1,e:"x' = S⁻¹x — контрградиентный закон."},
+{t:11,tn:"Замена базиса",q:"Матрица оператора при замене: A' = ?",o:["SA","AS","S⁻¹AS","SAS⁻¹"],c:2,e:"Формула подобия: A' = S⁻¹AS."},
+{t:11,tn:"Замена базиса",q:"Матрица перехода всегда:",o:["Вырожденная","Невырожденная","Симметричная","Диагональная"],c:1,e:"det S ≠ 0, т.к. столбцы — координаты базиса."},
+
+// T12 Собственные значения
+{t:12,tn:"Собственные значения",q:"Характеристический полином χ(λ) = ?",o:["det A","det(A−λE)","det(A+λE)","tr(A−λE)"],c:1,e:"χ(λ) = det(A−λE), корни — собственные значения."},
+{t:12,tn:"Собственные значения",q:"Алгебраическая кратность λ₀ — это:",o:["Число ЛНЗ собственных векторов","Кратность корня χ(λ)","Ранг A−λ₀E","Размерность пространства"],c:1,e:"Алгебраическая кратность = кратность λ₀ как корня χ(λ)."},
+{t:12,tn:"Собственные значения",q:"Спектр матрицы — это:",o:["Множество элементов","Множество собственных значений","Множество собственных векторов","Хар. полином"],c:1,e:"Спектр = множество всех собственных значений."},
+
+// T13 Собственные векторы
+{t:13,tn:"Собственные векторы",q:"v — собственный вектор ⇔:",o:["φ(v) = 0","φ(v) = v","φ(v) = λv, v ≠ 0","φ(v) ⊥ v"],c:2,e:"Собственный вектор: ненулевой v, для которого φ(v) = λv."},
+{t:13,tn:"Собственные векторы",q:"Геометрическая кратность γ(λ₀) = ?",o:["Кратность корня χ","dim ker(A−λ₀E)","rank(A−λ₀E)","det(A−λ₀E)"],c:1,e:"γ(λ₀) = dim ker(A−λ₀E) = n − rank(A−λ₀E)."},
+{t:13,tn:"Собственные векторы",q:"Собственные векторы различных λ:",o:["Совпадают","Линейно зависимы","Линейно независимы","Зависит от ситуации"],c:2,e:"Собственные векторы различных собственных значений ЛНЗ."},
+{t:13,tn:"Собственные векторы",q:"Соотношение γ и α:",o:["1 ≤ γ ≤ α","γ ≥ α","γ = α всегда","Нет связи"],c:0,e:"Всегда 1 ≤ γ(λ₀) ≤ α(λ₀). Равенство — критерий диагонализуемости."},
+
+// T14 Диагонализация
+{t:14,tn:"Диагонализация",q:"A диагонализуема ⇔:",o:["Все λ различны","∀λ: γ(λ) = α(λ)","A симметрична","det A ≠ 0"],c:1,e:"НиД условие: для каждого собственного значения γ = α."},
+{t:14,tn:"Диагонализация",q:"n различных собственных значений у n×n ⇒:",o:["Не диагонализуема","Диагонализуема","Возможно и то и другое","Вырожденная"],c:1,e:"n различных λ ⇒ n ЛНЗ собственных векторов ⇒ базис ⇒ диагонализуема."},
+{t:14,tn:"Диагонализация",q:"A = SDS⁻¹, на диагонали D стоят:",o:["Элементы диагонали A","Собственные значения","Определители миноров","Следы степеней"],c:1,e:"На диагонали D — собственные значения, столбцы S — собственные векторы."},
+{t:14,tn:"Диагонализация",q:"A = [[2,1],[0,2]] диагонализуема?",o:["Да, det A ≠ 0","Да, верхнетреугольная","Нет, γ(2)=1 < α(2)=2","Нет, не симметрична"],c:2,e:"λ=2, α=2, но rank(A−2E)=1, γ=1<2 — не диагонализуема."},
+{t:14,tn:"Диагонализация",q:"Вещественная симметричная матрица:",o:["Не диагонализуема","Диагонализуема над ℝ","Только над ℂ","Все λ = 0"],c:1,e:"Спектральная теорема: симметричная ⇒ диагонализуема ортогональной матрицей."},
+],
+
+// ─────── VARIANT B ───────
+B: [
+// T1
+{t:1,tn:"Линейные пространства",q:"Какое из множеств является линейным пространством над ℝ?",o:["Множество всех положительных чисел с обычным сложением","Множество ℝ² с обычными операциями","Множество единичных векторов в ℝ³","Множество целых чисел с обычным умножением на скаляр"],c:1,e:"ℝ² с покоординатным сложением и умножением на скаляр — классический пример ЛП. Положительные числа не замкнуты (−1·a < 0), единичные векторы не замкнуты по сложению."},
+{t:1,tn:"Линейные пространства",q:"Верно ли, что (−1)·v = −v для любого вектора v?",o:["Нет, это дополнительная аксиома","Да, это следствие аксиом","Только в ℝⁿ","Только если v ≠ 0"],c:1,e:"Это доказывается из аксиом: v + (−1)·v = 1·v + (−1)·v = (1+(−1))·v = 0·v = 0̄."},
+{t:1,tn:"Линейные пространства",q:"Пространство ℝ[x]₂ (многочлены степени ≤ 2) имеет размерность:",o:["2","3","4","∞"],c:1,e:"Базис: {1, x, x²} — три элемента, dim = 3."},
+{t:1,tn:"Линейные пространства",q:"Множество решений неоднородной СЛАУ Ax = b (b ≠ 0):",o:["Линейное пространство","Не линейное пространство","Подпространство ℝⁿ","Пустое множество"],c:1,e:"Не содержит нулевой вектор (A·0 = 0 ≠ b), значит не является ЛП."},
+
+// T2
+{t:2,tn:"Линейная зависимость",q:"Один ненулевой вектор образует систему:",o:["Линейно зависимую","Линейно независимую","Зависит от пространства","Не определено"],c:1,e:"Один ненулевой вектор ЛНЗ: из α·v = 0 при v ≠ 0 следует α = 0."},
+{t:2,tn:"Линейная зависимость",q:"Если система ЛЗ, то хотя бы один вектор выражается через остальные — верно?",o:["Всегда верно","Неверно","Только для двух векторов","Только в ℝⁿ"],c:0,e:"Это одно из 10 свойств: в ЛЗ системе ∃ вектор, являющийся линейной комбинацией остальных."},
+{t:2,tn:"Линейная зависимость",q:"Надсистема линейно зависимой системы:",o:["Может быть ЛНЗ","Всегда ЛЗ","Зависит от добавленного вектора","Не определена"],c:1,e:"Если подсистема ЛЗ, то и вся система ЛЗ (нетривиальная комбинация сохраняется при добавлении нулевых коэффициентов)."},
+{t:2,tn:"Линейная зависимость",q:"Векторы (1,0,0), (0,1,0), (1,1,0) в ℝ³:",o:["ЛНЗ","ЛЗ","Образуют базис ℝ³","Порождают ℝ³"],c:1,e:"(1,1,0) = (1,0,0) + (0,1,0), значит система ЛЗ."},
+
+// T3
+{t:3,tn:"Линейная оболочка",q:"ℒ{e₁, e₂} в ℝ³ — это:",o:["Прямая","Плоскость через начало координат","Всё ℝ³","Точка"],c:1,e:"Два ЛНЗ вектора порождают двумерное подпространство — плоскость через 0."},
+{t:3,tn:"Линейная оболочка",q:"Если v ∈ ℒ(S), то ℒ(S ∪ {v}) = ?",o:["ℒ(S) ∪ {v}","ℒ(S)","Более широкое пространство","Не определено"],c:1,e:"Если v уже лежит в ℒ(S), добавление не расширяет оболочку."},
+
+// T4
+{t:4,tn:"Лемма о лин. зависимости",q:"5 векторов, каждый из которых — комбинация 3 данных, обязательно:",o:["ЛНЗ","ЛЗ","Образуют базис","Порождают пространство"],c:1,e:"m=5 > n=3, по лемме система из 5 комбинаций ЛЗ."},
+{t:4,tn:"Лемма о лин. зависимости",q:"Лемма обосновывает корректность определения:",o:["Определителя","Ранга матрицы","Размерности пространства","Скалярного произведения"],c:2,e:"Из леммы следует: все базисы равномощны, значит размерность определена корректно."},
+
+// T5
+{t:5,tn:"Конечномерные пространства",q:"Координаты вектора v в базисе e — это:",o:["Длины проекций","Скалярные коэффициенты в разложении v = Σαᵢeᵢ","Собственные значения","Элементы матрицы"],c:1,e:"Координаты — коэффициенты разложения по базису."},
+{t:5,tn:"Конечномерные пространства",q:"dim ℝ[x]ₙ (многочлены степени ≤ n) = ?",o:["n","n+1","2n","∞"],c:1,e:"Базис {1, x, x², ..., xⁿ} содержит n+1 элемент."},
+{t:5,tn:"Конечномерные пространства",q:"В n-мерном пространстве n ЛНЗ векторов:",o:["Могут не порождать V","Обязательно образуют базис","Зависит от выбора","Не бывает"],c:1,e:"n ЛНЗ векторов в n-мерном пространстве — автоматически базис."},
+
+// T6
+{t:6,tn:"Подпространства",q:"Объединение двух подпространств:",o:["Всегда подпространство","Подпространство ⇔ одно содержится в другом","Никогда не подпространство","Зависит от размерности"],c:1,e:"F ∪ G — подпространство ⇔ F ⊆ G или G ⊆ F (иначе не замкнуто по сложению)."},
+{t:6,tn:"Подпространства",q:"dim F = 2, dim G = 3, dim V = 4. Возможно ли dim(F∩G) = 0?",o:["Да","Нет","Зависит от F и G","Не определено"],c:1,e:"По Грассману: dim(F+G) = 2+3−dim(F∩G) ≤ 4, значит dim(F∩G) ≥ 1. Нуль невозможен."},
+{t:6,tn:"Подпространства",q:"F ⊕ G = V означает:",o:["F ∩ G = V","F + G = V и F ∩ G = {0}","F = G","dim F = dim G"],c:1,e:"Прямая сумма: V = F + G при F ∩ G = {0}."},
+
+// T7
+{t:7,tn:"Линейные отображения",q:"φ(0) = ? для линейного φ:",o:["Не определено","0","1","Зависит от φ"],c:1,e:"φ(0) = φ(0·v) = 0·φ(v) = 0. Линейное отображение переводит нуль в нуль."},
+{t:7,tn:"Линейные отображения",q:"Сумма линейных отображений φ + ψ:",o:["Линейна","Нелинейна","Не определена","Только для одинаковых пространств"],c:0,e:"(φ+ψ)(αu+βv) = φ(αu+βv)+ψ(αu+βv) = α(φ+ψ)(u)+β(φ+ψ)(v) — линейно."},
+{t:7,tn:"Линейные отображения",q:"αφ (умножение на скаляр) — линейное отображение?",o:["Да","Нет","Только при α ≠ 0","Только при α = 1"],c:0,e:"(αφ)(βu+γv) = α·φ(βu+γv) = α(βφ(u)+γφ(v)) = β(αφ)(u)+γ(αφ)(v) — линейно."},
+
+// T8
+{t:8,tn:"Ядро и образ",q:"Если φ: ℝ⁵ → ℝ³ и rank φ = 2, то dim ker φ = ?",o:["2","3","5","0"],c:1,e:"dim ker φ = dim V − rank φ = 5 − 2 = 3."},
+{t:8,tn:"Ядро и образ",q:"φ сюръективно ⇔:",o:["ker φ = {0}","Im φ = W","dim ker φ = 0","φ обратимо"],c:1,e:"Сюръективность: Im φ = W — каждый элемент W является образом."},
+{t:8,tn:"Ядро и образ",q:"φ биективно ⇔:",o:["ker φ = {0} и Im φ = W","ker φ = V","dim V ≠ dim W","rank φ = 0"],c:0,e:"Биективность = инъективность (ker φ = {0}) + сюръективность (Im φ = W)."},
+
+// T9
+{t:9,tn:"Изоморфизмы",q:"Любое n-мерное ЛП над 𝕂 изоморфно:",o:["ℝⁿ","𝕂ⁿ","𝕂ⁿ⁺¹","𝕂[x]ₙ"],c:1,e:"Стандартный изоморфизм 𝕁_f: L → 𝕂ⁿ — координатное отображение."},
+{t:9,tn:"Изоморфизмы",q:"Изоморфизм сохраняет:",o:["Только сложение","Только умножение на скаляр","Обе операции и биективен","Только длины"],c:2,e:"Изоморфизм = биективное линейное отображение (сохраняет обе операции)."},
+
+// T10
+{t:10,tn:"Изображающая матрица",q:"Если φ: ℝ² → ℝ³, то матрица φ имеет размер:",o:["2×3","3×2","2×2","3×3"],c:1,e:"m×n, где m = dim W = 3, n = dim V = 2. Итого 3×2."},
+{t:10,tn:"Изображающая матрица",q:"Матрица тождественного оператора id в любом базисе:",o:["Нулевая","Единичная E","Диагональная","Зависит от базиса"],c:1,e:"id(eⱼ) = eⱼ, координаты eⱼ в том же базисе — j-й столбец E."},
+
+// T11
+{t:11,tn:"Замена базиса",q:"Подобные матрицы A и B = S⁻¹AS имеют:",o:["Одинаковые элементы","Одинаковый определитель","Одинаковые собственные векторы","Одинаковый ранг, след и определитель"],c:3,e:"Подобные матрицы имеют одинаковые: определитель, след, ранг, характеристический полином, собственные значения."},
+{t:11,tn:"Замена базиса",q:"det(S⁻¹AS) = ?",o:["det S · det A","det A","(det S)² · det A","det A / det S"],c:1,e:"det(S⁻¹AS) = det(S⁻¹)·det(A)·det(S) = det(A)/det(S)·det(S) = det(A)."},
+{t:11,tn:"Замена базиса",q:"Характеристический полином при замене базиса:",o:["Меняется","Не меняется","Зависит от S","Обнуляется"],c:1,e:"det(S⁻¹AS − λE) = det(S⁻¹(A−λE)S) = det(A−λE). Хар. полином инвариантен."},
+
+// T12
+{t:12,tn:"Собственные значения",q:"Сумма собственных значений (с учётом кратностей) равна:",o:["det A","tr A (следу)","rank A","0"],c:1,e:"По формулам Виета для χ(λ): сумма корней = tr A."},
+{t:12,tn:"Собственные значения",q:"Произведение собственных значений (с учётом кратностей) равна:",o:["tr A","det A","rank A","n"],c:1,e:"Произведение корней χ(λ) = ±det A (точнее, (−1)ⁿ·det A при χ(λ) = (−1)ⁿλⁿ+...)."},
+{t:12,tn:"Собственные значения",q:"Матрица A обратима ⇔ 0 не является собственным значением — верно?",o:["Да","Нет","Только для симметричных","Только в ℝ"],c:0,e:"A обратима ⇔ det A ≠ 0 ⇔ χ(0) = det(A−0·E) = det A ≠ 0 ⇔ 0 не корень χ."},
+
+// T13
+{t:13,tn:"Собственные векторы",q:"Нулевой вектор является собственным?",o:["Да, для любого λ","Нет, по определению v ≠ 0","Да, только для λ = 0","Зависит от оператора"],c:1,e:"По определению, собственный вектор обязан быть ненулевым."},
+{t:13,tn:"Собственные векторы",q:"Множество собственных векторов при фиксированном λ образует подпространство?",o:["Да","Нет, нужно добавить нулевой вектор","Да, вместе с нулевым вектором — это V_λ","Нет"],c:2,e:"Собственное подпространство V_λ = ker(A−λE) — это подпространство, включающее собственные векторы и нулевой вектор."},
+{t:13,tn:"Собственные векторы",q:"Если α(λ₀) = 1, то γ(λ₀) = ?",o:["0","1","Любое","Не менее 2"],c:1,e:"1 ≤ γ ≤ α = 1, значит γ = 1."},
+
+// T14
+{t:14,tn:"Диагонализация",q:"Диагонализуемый оператор — это оператор, для которого:",o:["Существует базис, в котором матрица верхнетреугольная","Существует базис из собственных векторов","Матрица симметрична","det A ≠ 0"],c:1,e:"Определение: оператор диагонализуем, если существует базис из его собственных векторов."},
+{t:14,tn:"Диагонализация",q:"Матрица [[1,0],[0,1]] диагонализуема?",o:["Нет","Да — она уже диагональная","Зависит от базиса","Не определено"],c:1,e:"E = единичная матрица, уже диагональная, все собственные значения = 1, γ = α = 2."},
+{t:14,tn:"Диагонализация",q:"Если χ(λ) = (λ−1)(λ−2)(λ−3) для матрицы 3×3, то:",o:["Не диагонализуема","Диагонализуема","Невозможно определить","Вырожденная"],c:1,e:"3 различных собственных значения у матрицы 3×3 ⇒ автоматически диагонализуема."},
+{t:14,tn:"Диагонализация",q:"Столбцы матрицы S в разложении A = SDS⁻¹:",o:["Строки A","Собственные векторы A","Столбцы D","Коэффициенты χ(λ)"],c:1,e:"Столбцы S — собственные векторы, расположенные в том же порядке, что λ на диагонали D."},
+],
+
+// ─────── VARIANT C ───────
+C: [
+// T1
+{t:1,tn:"Линейные пространства",q:"Множество {0} с тривиальными операциями — это:",o:["Не линейное пространство","Нулевое линейное пространство размерности 0","ЛП размерности 1","Подмножество, не замкнутое по операциям"],c:1,e:"Нулевое пространство {0} — ЛП размерности 0 с пустым базисом."},
+{t:1,tn:"Линейные пространства",q:"Множество непрерывных функций C[0,1] — это ЛП размерности:",o:["1","Конечной","Бесконечной","Не является ЛП"],c:2,e:"C[0,1] — бесконечномерное ЛП: {1, x, x², ...} — бесконечная ЛНЗ система."},
+{t:1,tn:"Линейные пространства",q:"В определении ЛП поле скаляров 𝕂 может быть:",o:["Только ℝ","Только ℝ или ℂ","Любым полем","Только ℚ"],c:2,e:"ЛП определяется над произвольным полем 𝕂 (ℚ, ℝ, ℂ, конечные поля и т.д.)."},
+{t:1,tn:"Линейные пространства",q:"Множество симметричных матриц n×n — это ЛП размерности:",o:["n²","n(n+1)/2","n(n−1)/2","n"],c:1,e:"Симметричная матрица определяется элементами на и выше диагонали: n + (n−1) + ... + 1 = n(n+1)/2."},
+
+// T2
+{t:2,tn:"Линейная зависимость",q:"Два вектора ЛЗ ⇔:",o:["Они ортогональны","Один — скалярное кратное другого","Они равны","Их сумма — нулевой вектор"],c:1,e:"Два вектора ЛЗ ⇔ один пропорционален другому (коллинеарны)."},
+{t:2,tn:"Линейная зависимость",q:"Столбцы матрицы A ЛНЗ ⇔:",o:["tr A ≠ 0","rank A = число столбцов","A симметрична","det A = 0"],c:1,e:"Столбцы ЛНЗ ⇔ ранг матрицы равен числу столбцов."},
+{t:2,tn:"Линейная зависимость",q:"Если {v₁, v₂, v₃} ЛНЗ, то {v₁, v₂}:",o:["ЛЗ","ЛНЗ","Зависит от v₃","Не определено"],c:1,e:"Подсистема ЛНЗ системы ЛНЗ."},
+{t:2,tn:"Линейная зависимость",q:"Ранг системы векторов — это:",o:["Число ненулевых векторов","Число векторов в максимальной ЛНЗ подсистеме","Определитель матрицы","Число элементов"],c:1,e:"Ранг = число векторов в максимальной ЛНЗ подсистеме = dim ℒ(S)."},
+
+// T3
+{t:3,tn:"Линейная оболочка",q:"ℒ{(1,0), (0,1)} = ?",o:["Ось x","Ось y","Всё ℝ²","Прямая y = x"],c:2,e:"Два стандартных базисных вектора порождают всё ℝ²."},
+{t:3,tn:"Линейная оболочка",q:"ℒ{v} для v ≠ 0 — это:",o:["Точка","Прямая через 0 и v","Плоскость","Всё пространство"],c:1,e:"Оболочка одного ненулевого вектора — прямая {αv : α ∈ 𝕂}."},
+
+// T4
+{t:4,tn:"Лемма о лин. зависимости",q:"Если dim V = 4 и v₁,...,v₅ ∈ V, то:",o:["Система может быть ЛНЗ","Система всегда ЛЗ","Система — базис","Ранг = 5"],c:1,e:"5 > 4 = dim V ⇒ по лемме система ЛЗ."},
+{t:4,tn:"Лемма о лин. зависимости",q:"Лемму о ЛЗ линейных комбинаций также называют:",o:["Теоремой Гаусса","Леммой Штейница","Теоремой Кронекера-Капелли","Формулой Грассмана"],c:1,e:"Лемма Штейница (о замене/обмене) — классическое название этой леммы."},
+
+// T5
+{t:5,tn:"Конечномерные пространства",q:"Минимальная порождающая система — это:",o:["Базис","Ядро оператора","Любое подмножество","Нулевой вектор"],c:0,e:"Базис — минимальная по включению порождающая (генераторная) система."},
+{t:5,tn:"Конечномерные пространства",q:"Максимальная ЛНЗ система — это:",o:["Подпространство","Базис","Линейная оболочка","Спектр"],c:1,e:"Базис — максимальная ЛНЗ система (нельзя добавить вектор, сохранив ЛНЗ)."},
+{t:5,tn:"Конечномерные пространства",q:"В ℝ⁴ базис содержит ровно:",o:["3 вектора","4 вектора","5 векторов","Сколько угодно"],c:1,e:"dim ℝ⁴ = 4, все базисы содержат ровно 4 вектора."},
+
+// T6
+{t:6,tn:"Подпространства",q:"dim F = 3, dim G = 4, dim(F+G) = 5. Тогда dim(F∩G) = ?",o:["0","1","2","3"],c:2,e:"По Грассману: dim(F∩G) = 3 + 4 − 5 = 2."},
+{t:6,tn:"Подпространства",q:"Прямая сумма F₁ ⊕ F₂ ⊕ ... ⊕ Fₖ = V означает:",o:["Попарно F_i ∩ F_j = {0}","Каждый v ∈ V единственно разлагается в сумму fᵢ ∈ Fᵢ","dim V = Σ dim Fᵢ","Все три утверждения эквивалентны"],c:3,e:"Для прямой суммы: единственность разложения ⇔ линейная независимость подпространств, и dim V = Σ dim Fᵢ."},
+{t:6,tn:"Подпространства",q:"Сумма подпространств F + G — это:",o:["F ∪ G","Множество f+g, где f∈F, g∈G","F ∩ G","Наименьшее подпространство содержащее F∩G"],c:1,e:"F + G = {f + g : f ∈ F, g ∈ G} — множество всех попарных сумм."},
+
+// T7
+{t:7,tn:"Линейные отображения",q:"Проекция на подпространство — это линейный оператор?",o:["Нет","Да","Только ортогональная","Зависит от подпространства"],c:1,e:"Проекция π(αu+βv) = απ(u)+βπ(v) — линейный оператор."},
+{t:7,tn:"Линейные отображения",q:"Отображение f(x) = x + a (a ≠ 0) из ℝⁿ в ℝⁿ:",o:["Линейно","Не линейно","Линейно при a = 0","Биективно и линейно"],c:1,e:"f(0) = a ≠ 0, а линейное отображение обязано f(0) = 0. Это аффинное, но не линейное."},
+{t:7,tn:"Линейные отображения",q:"Пространство Hom(V,W) линейных отображений V→W имеет размерность:",o:["dim V + dim W","dim V · dim W","max(dim V, dim W)","dim V"],c:1,e:"dim Hom(V,W) = dim V · dim W (изоморфно пространству матриц m×n)."},
+
+// T8
+{t:8,tn:"Ядро и образ",q:"Im φ = ? для φ: V→W",o:["ker φ","{φ(v) : v ∈ V}","V","W"],c:1,e:"Образ Im φ = {φ(v) : v ∈ V} — подпространство W."},
+{t:8,tn:"Ядро и образ",q:"rank φ = 0 означает:",o:["φ — тождественный оператор","φ — нулевой оператор","φ — биекция","ker φ = {0}"],c:1,e:"rank φ = dim Im φ = 0 ⇒ Im φ = {0} ⇒ φ ≡ 0 (нулевой оператор)."},
+{t:8,tn:"Ядро и образ",q:"Если dim V = dim W = n и φ инъективно, то φ:",o:["Только инъективно","Биективно","Не определено","Нулевое"],c:1,e:"Инъективность ⇒ dim ker φ = 0 ⇒ dim Im φ = n = dim W ⇒ сюръективно ⇒ биективно."},
+
+// T9
+{t:9,tn:"Изоморфизмы",q:"ℝ³ и ℝ[x]₂ изоморфны?",o:["Нет, разные объекты","Да, оба трёхмерны над ℝ","Только как множества","Зависит от базиса"],c:1,e:"dim ℝ³ = dim ℝ[x]₂ = 3, оба над ℝ ⇒ изоморфны."},
+{t:9,tn:"Изоморфизмы",q:"Изоморфизм сохраняет линейную независимость?",o:["Нет","Да","Только в конечномерных","Зависит от отображения"],c:1,e:"Биективное линейное отображение переводит ЛНЗ системы в ЛНЗ системы."},
+
+// T10
+{t:10,tn:"Изображающая матрица",q:"Матрица нулевого оператора:",o:["Единичная E","Нулевая O","Диагональная с единицами","Не определена"],c:1,e:"Нулевой оператор: φ(eⱼ) = 0 для всех j, все столбцы нулевые."},
+{t:10,tn:"Изображающая матрица",q:"Ранг оператора равен:",o:["Рангу его изображающей матрицы","Следу матрицы","Определителю матрицы","Числу строк матрицы"],c:0,e:"rank φ = rank A (ранг оператора = ранг любой его изображающей матрицы)."},
+
+// T11
+{t:11,tn:"Замена базиса",q:"Если S₁ — переход от e к e', S₂ — от e' к e'', то от e к e'':",o:["S₁ + S₂","S₁ · S₂","S₂ · S₁","S₁⁻¹ · S₂"],c:1,e:"Матрица перехода от e к e'' равна S₁S₂ (последовательная замена)."},
+{t:11,tn:"Замена базиса",q:"Матрица обратного перехода (от e' к e):",o:["Sᵀ","S⁻¹","−S","S²"],c:1,e:"Если S — переход от e к e', то S⁻¹ — обратный переход от e' к e."},
+{t:11,tn:"Замена базиса",q:"Подобные матрицы имеют одинаковый характеристический полином?",o:["Да","Нет","Только в ℝ","Зависит от S"],c:0,e:"χ_B(λ) = det(S⁻¹AS − λE) = det(S⁻¹(A−λE)S) = det(A−λE) = χ_A(λ)."},
+
+// T12
+{t:12,tn:"Собственные значения",q:"Если A — треугольная матрица, то её собственные значения:",o:["Не определены","Диагональные элементы","Недиагональные элементы","Нули"],c:1,e:"Для треугольной матрицы det(A−λE) = ∏(aᵢᵢ − λ), корни — диагональные элементы."},
+{t:12,tn:"Собственные значения",q:"Собственные значения A и Aᵀ:",o:["Различны","Совпадают","Отличаются знаком","Обратны друг другу"],c:1,e:"det(Aᵀ−λE) = det((A−λE)ᵀ) = det(A−λE). Хар. полиномы совпадают."},
+{t:12,tn:"Собственные значения",q:"Если λ — собств. значение A, то λ² — собств. значение:",o:["A","A²","Aᵀ","A⁻¹"],c:1,e:"Av = λv ⇒ A²v = A(λv) = λAv = λ²v. Значит λ² — собств. значение A²."},
+
+// T13
+{t:13,tn:"Собственные векторы",q:"Если v — собственный вектор A с λ, то 2v — собственный вектор с:",o:["2λ","λ","λ/2","4λ"],c:1,e:"A(2v) = 2Av = 2λv = λ(2v). Тот же λ — собственное подпространство замкнуто."},
+{t:13,tn:"Собственные векторы",q:"Собственные подпространства V_{λ₁} и V_{λ₂} (λ₁ ≠ λ₂):",o:["Совпадают","Пересекаются только по {0}","Одно содержится в другом","Равноразмерны"],c:1,e:"V_{λ₁} ∩ V_{λ₂} = {0}, т.к. собственные векторы различных λ ЛНЗ."},
+{t:13,tn:"Собственные векторы",q:"Сумма собственных подпространств V_{λ₁} + V_{λ₂} + ... является:",o:["Всегда прямой","Не обязательно прямой","Всегда всё V","Ядром оператора"],c:0,e:"Собственные подпространства линейно независимы ⇒ их сумма всегда прямая."},
+
+// T14
+{t:14,tn:"Диагонализация",q:"Матрица A = [[0,1],[-1,0]] над ℝ диагонализуема?",o:["Да","Нет — χ = λ²+1, нет вещественных корней","Да, если поменять базис","Зависит от det"],c:1,e:"χ(λ) = λ²+1, корни ±i ∉ ℝ. Над ℝ не диагонализуема (но над ℂ — да!)."},
+{t:14,tn:"Диагонализация",q:"Над ℂ любая матрица n×n с n различными собственными значениями:",o:["Не диагонализуема","Диагонализуема","Вырожденная","Не имеет собственных векторов"],c:1,e:"n различных корней хар. полинома ⇒ n ЛНЗ собственных векторов ⇒ диагонализуема."},
+{t:14,tn:"Диагонализация",q:"Если A диагонализуема, то Aⁿ = ?",o:["SDⁿS⁻¹","S⁻¹DⁿS","(SDS⁻¹)ⁿ — сложно","nA"],c:0,e:"Aⁿ = (SDS⁻¹)ⁿ = SDⁿS⁻¹ — возведение диагональной матрицы в степень тривиально."},
+{t:14,tn:"Диагонализация",q:"Необходимое условие диагонализуемости над ℂ:",o:["det A ≠ 0","Характеристический полином имеет n корней с учётом кратностей","A симметрична","Все λ > 0"],c:1,e:"Над ℂ хар. полином всегда имеет n корней (основная теорема алгебры), так что это условие автоматически выполнено. Нужно γ = α для каждого λ."},
+]
+};
+
+// ══════════════════════════════════════════════════
+//  TOPIC LIST
+// ══════════════════════════════════════════════════
+const TOPICS = [
+    {id:1,name:"Линейные пространства",desc:"Определение, аксиоматика, примеры"},
+    {id:2,name:"Линейная зависимость",desc:"Определения, свойства, 10 утверждений"},
+    {id:3,name:"Линейная оболочка",desc:"Линейная оболочка системы векторов"},
+    {id:4,name:"Лемма о лин. зависимости",desc:"Лемма Штейница"},
+    {id:5,name:"Конечномерные пространства",desc:"Базис, размерность, координаты"},
+    {id:6,name:"Подпространства",desc:"Сумма, пересечение, формула Грассмана"},
+    {id:7,name:"Линейные отображения",desc:"Определение, операции, примеры"},
+    {id:8,name:"Ядро и область значений",desc:"Ker, Im, ранг, биективность"},
+    {id:9,name:"Изоморфизмы",desc:"Критерий, стандартный изоморфизм"},
+    {id:10,name:"Изображающая матрица",desc:"Определение, свойства"},
+    {id:11,name:"Замена базиса",desc:"Матрица перехода, подобие"},
+    {id:12,name:"Собственные значения",desc:"Хар. полином, спектр"},
+    {id:13,name:"Собственные векторы",desc:"Геом. кратность, V_λ"},
+    {id:14,name:"Диагонализация",desc:"Критерий, процедура"}
+];
+
+// ══════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════
+let S = {
+    variant: 'A',
+    selTopics: new Set(TOPICS.map(t=>t.id)),
+    qs: [], ci: 0, ans: [], done: [], mode: 'practice',
+    timerSec: 0, timerInterval: null
+};
+
+// ══════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════
+function init(){ renderTopics(); }
+
+function renderTopics(){
+    document.getElementById('topGrid').innerHTML = TOPICS.map(t=>`
+        <div class="topic-card ${S.selTopics.has(t.id)?'selected':''}"
+             onclick="togTopic(${t.id})" id="tc-${t.id}">
+            <div class="tc-check"></div>
+            <div class="tc-num">${t.id}</div>
+            <h4>${t.name}</h4>
+            <p>${t.desc}</p>
+        </div>`).join('');
+}
+
+function togTopic(id){
+    S.selTopics.has(id)?S.selTopics.delete(id):S.selTopics.add(id);
+    document.getElementById(`tc-${id}`).classList.toggle('selected');
+}
+function selAll(){ TOPICS.forEach(t=>S.selTopics.add(t.id)); renderTopics(); }
+function selNone(){ S.selTopics.clear(); renderTopics(); }
+
+function setVariant(v){
+    S.variant = v;
+    document.querySelectorAll('.var-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelector(`.v${v.toLowerCase()}`).classList.add('active');
+    document.getElementById('varBadge').textContent = `Вариант ${v}`;
+}
+
+// ══════════════════════════════════════════════════
+//  SCREENS
+// ══════════════════════════════════════════════════
+function goScreen(n){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    document.getElementById(`scr-${n}`).classList.add('active');
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    const tabs=document.querySelectorAll('.tab');
+    if(n==='menu')tabs[0].classList.add('active');
+    if(n==='quiz')tabs[1].classList.add('active');
+    if(n==='results')tabs[2].classList.add('active');
+}
+
+// ══════════════════════════════════════════════════
+//  QUIZ LAUNCH
+// ══════════════════════════════════════════════════
+function launch(){
+    if(!S.selTopics.size){alert('Выберите хотя бы одну тему!');return;}
+    S.mode=document.getElementById('cfgMode').value;
+    let cnt=+document.getElementById('cfgCount').value;
+    let pool=QB[S.variant].filter(q=>S.selTopics.has(q.t));
+    pool=shuffle([...pool]);
+    if(!cnt||cnt>pool.length)cnt=pool.length;
+    if(!cnt){alert('Нет вопросов по выбранным темам для этого варианта.');return;}
+    S.qs=pool.slice(0,cnt);
+    S.ci=0;
+    S.ans=Array(cnt).fill(-1);
+    S.done=Array(cnt).fill(false);
+    // Timer
+    let tm=+document.getElementById('cfgTimer').value;
+    S.timerSec=tm*60;
+    clearInterval(S.timerInterval);
+    if(tm>0){
+        document.getElementById('elTimer').classList.remove('hidden');
+        updateTimerDisplay();
+        S.timerInterval=setInterval(()=>{
+            S.timerSec--;
+            updateTimerDisplay();
+            if(S.timerSec<=0){clearInterval(S.timerInterval);finish();}
+        },1000);
+    } else {
+        document.getElementById('elTimer').classList.add('hidden');
+    }
+    goScreen('quiz');
+    renderQ();
+}
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.random()*i+1|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function updateTimerDisplay(){
+    let m=S.timerSec/60|0, s=S.timerSec%60;
+    document.getElementById('elTimer').textContent=`⏱ ${m}:${(s<10?'0':'')+s}`;
+    if(S.timerSec<=60)document.getElementById('elTimer').style.color='var(--error)';
+}
+
+// ══════════════════════════════════════════════════
+//  RENDER QUESTION
+// ══════════════════════════════════════════════════
+function renderQ(){
+    const q=S.qs[S.ci], i=S.ci, tot=S.qs.length;
+    document.getElementById('elCounter').textContent=`${i+1} / ${tot}`;
+    document.getElementById('elTopic').textContent=`Тема ${q.t}: ${q.tn}`;
+    document.getElementById('elProg').style.width=`${(i+1)/tot*100}%`;
+
+    // Mini-map
+    let mapH='';
+    S.qs.forEach((_,j)=>{
+        let cls='dot';
+        if(j===S.ci) cls+=' cur';
+        else if(S.done[j]){
+            if(S.mode==='practice') cls+=S.ans[j]===S.qs[j].c?' done-ok':' done-bad';
+            else cls+=' done-neutral';
+        }
+        mapH+=`<div class="${cls}" onclick="jumpTo(${j})">${j+1}</div>`;
+    });
+    document.getElementById('elMap').innerHTML=mapH;
+
+    const L=['А','Б','В','Г'];
+    const answered=S.done[i], ua=S.ans[i];
+    let h=`<div class="q-card"><h2>${i+1}. ${q.q}</h2><div class="opts">`;
+    q.o.forEach((o,k)=>{
+        let cls='opt';
+        if(answered){
+            cls+=' locked';
+            if(k===q.c) cls+=' right';
+            else if(k===ua&&k!==q.c) cls+=' wrong';
+        } else if(k===ua) cls+=' picked';
+        h+=`<div class="${cls}" onclick="pick(${k})" id="o${k}"><span class="opt-ltr">${L[k]}</span><span>${o}</span></div>`;
+    });
+    h+='</div>';
+    if(answered&&S.mode==='practice') h+=`<div class="expl"><strong>Пояснение:</strong> ${q.e}</div>`;
+    h+='</div>';
+    document.getElementById('elQuestion').innerHTML=h;
+
+    document.getElementById('btnPrev').style.display=i?'inline-flex':'none';
+    const nb=document.getElementById('btnNext');
+    if(i===tot-1){nb.textContent='📊 Результаты';nb.onclick=finish;}
+    else{nb.textContent='Далее →';nb.onclick=goNext;}
+}
+
+function pick(k){
+    if(S.done[S.ci])return;
+    S.ans[S.ci]=k;
+    if(S.mode==='practice'){
+        S.done[S.ci]=true;
+        if(k!==S.qs[S.ci].c)setTimeout(()=>{let e=document.getElementById(`o${k}`);if(e)e.classList.add('shake');},10);
+    }
+    renderQ();
+}
+function goNext(){
+    if(S.mode==='exam'&&S.ans[S.ci]===-1){alert('Выберите ответ!');return;}
+    if(S.mode==='exam')S.done[S.ci]=true;
+    if(S.ci<S.qs.length-1){S.ci++;renderQ();}
+}
+function goPrev(){if(S.ci>0){S.ci--;renderQ();}}
+function jumpTo(j){S.ci=j;renderQ();}
+
+// ══════════════════════════════════════════════════
+//  FINISH
+// ══════════════════════════════════════════════════
+function finish(){
+    clearInterval(S.timerInterval);
+    if(S.mode==='exam')S.done=S.done.map(()=>true);
+    let ok=0;S.qs.forEach((q,i)=>{if(S.ans[i]===q.c)ok++;});
+    showRes(ok,S.qs.length);
+    goScreen('results');
+}
+
+function showRes(ok,tot){
+    const pct=Math.round(ok/tot*100);
+    let gc,gt;
+    if(pct>=90){gc='g-exc';gt='🏆 Отлично!';}
+    else if(pct>=70){gc='g-good';gt='👍 Хорошо!';}
+    else if(pct>=50){gc='g-ok';gt='📝 Удовлетворительно';}
+    else{gc='g-bad';gt='📚 Нужно повторить';}
+
+    const r=76,circ=2*Math.PI*r,off=circ-(pct/100)*circ;
+    const sc=pct>=70?'#10b981':pct>=50?'#f59e0b':'#ef4444';
+    const L=['А','Б','В','Г'];
+
+    let h=`<div class="res-card">
+        <h2>Результаты — Вариант ${S.variant}</h2>
+        <div class="score-ring">
+            <svg width="170" height="170">
+                <circle cx="85" cy="85" r="${r}" fill="none" stroke="#252e48" stroke-width="9"/>
+                <circle cx="85" cy="85" r="${r}" fill="none" stroke="${sc}" stroke-width="9"
+                    stroke-dasharray="${circ}" stroke-dashoffset="${off}" stroke-linecap="round"
+                    style="transition:stroke-dashoffset 1s ease"/>
+            </svg>
+            <span class="sv" style="color:${sc}">${pct}%</span>
+            <span class="sl">${ok}/${tot}</span>
+        </div>
+        <div class="grade ${gc}">${gt}</div>
+        <div class="res-stats">
+            <div class="rs rs-ok"><div class="rv">${ok}</div><div class="rl">Правильных</div></div>
+            <div class="rs rs-bad"><div class="rv">${tot-ok}</div><div class="rl">Ошибок</div></div>
+            <div class="rs rs-all"><div class="rv">${tot}</div><div class="rl">Всего</div></div>
+        </div>
+        <div class="btn-center">
+            <button class="btn btn-primary" onclick="goScreen('menu')">🔄 Новый тест</button>
+            <button class="btn btn-secondary" onclick="togRev()">📋 Обзор ответов</button>
+        </div>
+        <div class="review hidden" id="revSec"><h3>Подробный обзор</h3>`;
+
+    S.qs.forEach((q,i)=>{
+        const isOk=S.ans[i]===q.c;
+        h+=`<div class="rev-item ${isOk?'rv-ok':'rv-bad'}">
+            <div class="rev-q">${i+1}. [Тема ${q.t}] ${q.q}</div>
+            <div class="rev-a">
+                Ваш ответ: <span class="${isOk?'ct':'it'}">${S.ans[i]>=0?L[S.ans[i]]+'. '+q.o[S.ans[i]]:'Не отвечен'}</span><br>
+                ${!isOk?`Правильный: <span class="ct">${L[q.c]}. ${q.o[q.c]}</span><br>`:''}
+                <em style="color:var(--text-secondary);font-size:.83em">${q.e}</em>
+            </div></div>`;
+    });
+    h+='</div></div>';
+    document.getElementById('elResults').innerHTML=h;
+    if(pct>=70)confetti();
+}
+
+function togRev(){document.getElementById('revSec').classList.toggle('hidden');}
+
+function confetti(){
+    const box=document.getElementById('confBox');box.innerHTML='';
+    const cols=['#6366f1','#10b981','#f59e0b','#ef4444','#a78bfa','#f0abfc','#38bdf8','#fbbf24'];
+    for(let i=0;i<80;i++){
+        const p=document.createElement('div');p.className='conf';
+        p.style.cssText=`left:${Math.random()*100}%;background:${cols[Math.random()*cols.length|0]};
+            animation-delay:${Math.random()*2}s;animation-duration:${2+Math.random()*2}s;
+            width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;
+            border-radius:${Math.random()>.5?'50%':'2px'}`;
+        box.appendChild(p);
+    }
+    setTimeout(()=>box.innerHTML='',4500);
+}
+
+init();
+</script>
+</body>
+</html>
