@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Линейная алгебра — теория, определения, тест и экзамен</title>
+  <style>
+    :root{
+      --bg:#f4f7fb;
+      --card:#ffffff;
+      --text:#1f2937;
+      --muted:#6b7280;
+      --primary:#2563eb;
+      --primary-dark:#1d4ed8;
+      --secondary:#eef2ff;
+      --border:#dbe4f0;
+      --correct:#15803d;
+      --wrong:#b91c1c;
+      --warning:#b45309;
+      --shadow:0 10px 30px rgba(0,0,0,.08);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Arial, Helvetica, sans-serif;
+      color:var(--text);
+      background:linear-gradient(180deg,#eef4ff,var(--bg));
+    }
+    .container{
+      max-width:1150px;
+      margin:0 auto;
+      padding:20px;
+    }
+    .header{
+      background:var(--card);
+      box-shadow:var(--shadow);
+      border-radius:var(--radius);
+      padding:24px;
+      margin-bottom:20px;
+    }
+    h1{margin:0 0 8px;font-size:34px}
+    .subtitle{
+      color:var(--muted);
+      line-height:1.6;
+      margin-bottom:16px;
+    }
+    .tabs{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-top:16px;
+    }
+    .tab-btn{
+      border:none;
+      padding:12px 16px;
+      border-radius:12px;
+      background:#e5e7eb;
+      cursor:pointer;
+      transition:.2s;
+      font-size:15px;
+    }
+    .tab-btn.active{
+      background:var(--primary);
+      color:#fff;
+    }
+    .tab-btn:hover{
+      opacity:.92;
+    }
+    .section{
+      display:none;
+      background:var(--card);
+      box-shadow:var(--shadow);
+      border-radius:var(--radius);
+      padding:24px;
+      margin-bottom:20px;
+    }
+    .section.active{display:block}
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+      gap:16px;
+    }
+    .card{
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:16px;
+      background:#fff;
+    }
+    .card h3{
+      margin-top:0;
+      font-size:19px;
+    }
+    .muted{
+      color:var(--muted);
+      line-height:1.6;
+    }
+    .badge{
+      display:inline-block;
+      background:var(--secondary);
+      color:#3730a3;
+      border-radius:999px;
+      font-size:12px;
+      padding:6px 10px;
+      margin-bottom:10px;
+    }
+    button{
+      border:none;
+      border-radius:10px;
+      padding:12px 18px;
+      font-size:15px;
+      cursor:pointer;
+      transition:.2s;
+    }
+    .btn-primary{
+      background:var(--primary);
+      color:#fff;
+    }
+    .btn-primary:hover{
+      background:var(--primary-dark);
+    }
+    .btn-secondary{
+      background:#e5e7eb;
+      color:#111827;
+    }
+    .btn-secondary:hover{
+      background:#d1d5db;
+    }
+    .controls{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-top:18px;
+    }
+    .question{
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:16px;
+      margin-bottom:16px;
+      background:#fff;
+    }
+    .question h3{
+      margin:0 0 10px;
+      font-size:18px;
+      line-height:1.5;
+    }
+    .options{
+      display:grid;
+      gap:10px;
+      margin-top:12px;
+    }
+    .option{
+      border:1px solid var(--border);
+      border-radius:10px;
+      padding:12px;
+      background:#fafcff;
+    }
+    .option:hover{
+      background:#f3f7ff;
+      border-color:#bfd3ff;
+    }
+    label{display:block;cursor:pointer}
+    .result{
+      margin-top:20px;
+      border-top:1px solid var(--border);
+      padding-top:18px;
+    }
+    .score{
+      font-size:28px;
+      font-weight:bold;
+      margin-bottom:8px;
+    }
+    .correct{color:var(--correct);font-weight:bold}
+    .wrong{color:var(--wrong);font-weight:bold}
+    .timer{
+      font-size:20px;
+      font-weight:bold;
+      color:var(--warning);
+      margin-bottom:16px;
+    }
+    .small{
+      font-size:14px;
+    }
+    .review-item{
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:14px;
+      margin-bottom:12px;
+      background:#fff;
+    }
+    ul, ol{
+      line-height:1.8;
+    }
+    .theory-item{
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:16px;
+      margin-bottom:14px;
+      background:#fcfdff;
+    }
+    .theory-item h3{
+      margin-top:0;
+    }
+    @media (max-width:700px){
+      h1{font-size:26px}
+      .container{padding:12px}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Линейная алгебра: теория, определения, тренировка и экзамен</h1>
+      <div class="subtitle">
+        Полноценный учебный мини-сайт по темам: линейные пространства, подпространства,
+        базис и размерность, линейные операторы, собственные значения, кратности и диагонализация.
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('home', this)">Главная</button>
+        <button class="tab-btn" onclick="showTab('theory', this)">Теория</button>
+        <button class="tab-btn" onclick="showTab('definitions', this)">Определения</button>
+        <button class="tab-btn" onclick="showTab('practice', this)">Тренировка</button>
+        <button class="tab-btn" onclick="showTab('exam', this)">Экзамен</button>
+      </div>
+    </div>
+
+    <section id="home" class="section active">
+      <div class="grid">
+        <div class="card">
+          <div class="badge">О сайте</div>
+          <h3>Что здесь есть</h3>
+          <p class="muted">
+            На сайте собраны краткие конспекты по основным темам линейной алгебры,
+            обязательные определения, тренировочный тест с объяснениями и экзаменационный режим с таймером.
+          </p>
+        </div>
+        <div class="card">
+          <div class="badge">Режимы</div>
+          <h3>Тренировка и экзамен</h3>
+          <p class="muted">
+            В режиме тренировки можно спокойно отвечать и смотреть пояснения.
+            В режиме экзамена — случайный вариант вопросов, ограничение по времени и итоговый результат.
+          </p>
+        </div>
+        <div class="card">
+          <div class="badge">Темы</div>
+          <h3>Охват тем</h3>
+          <p class="muted">
+            14 тем по твоему списку: от определения линейного пространства до диагонализуемости матриц и операторов.
+          </p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btn-primary" onclick="activateTabById('theory')">Перейти к теории</button>
+        <button class="btn-secondary" onclick="activateTabById('practice')">Начать тренировку</button>
+        <button class="btn-secondary" onclick="activateTabById('exam')">Перейти в экзамен</button>
+      </div>
+    </section>
+
+    <section id="theory" class="section">
+      <h2>Краткая теория по 14 темам</h2>
+
+      <div class="theory-item">
+        <h3>1. Линейные пространства</h3>
+        <p class="muted">Линейное пространство — множество элементов (векторов), на котором заданы сложение и умножение на скаляр, удовлетворяющие аксиомам линейности.</p>
+      </div>
+
+      <div class="theory-item">
+        <h3>2. Линейная зависимость и независимость</h3>
+        <p class="muted">Система линейно независима, если нулевая линейная комбинация возможна только при нулевых коэффициентах. Иначе система линейно зависима.</p>
+      </div>
+
+      <div class="theory-item">
+        <h3>3. Линейная оболочка</h3>
+        <p class="muted">Линейная оболочка системы векторов — множество всех их линейных комбинаций. Это наименьшее подпространство, содержащее данную систему.</p>
+      </div>
+
+      <div class="theory-item">
+        <h3>4. Лемма о линейной зависимости линейных комбинаций</h3>
+        <p class="muted">Если каждый вектор одной системы выражается через векторы другой, то свойства зависимости и независимости можно переносить и сравнивать через размер системы и порождающее множество.</p>
+      </div>
+
+      <div class="theory-item">
+        <h3>5. Конечномерные пространства, базис и размерность</h3>
+        <p class="muted">Базис — линейно независимая система, порождающая всё пространство. Размерность — число векторов в любом базисе. В конечномерном пространстве разложение по базису единственно.</p>
+      </div>
+
+      <div class="theory-item">
+        <h3>6. Подпространства, сумма и пересечение</h3>
+        <p class="muted">Подпространство — непустое подмножество, замкнутое относительно сложения и умножения на скаляр. Для подпространств верна формула:
+          <strong>dim(F+G)=dimF+dimG-dim(F∩G)</strong>.
+        </p>
+      </div>
+
+      <div class="theory-item">
+        <h3>7. Линейные отображения</h3>
+        <p class="muted">Отображение \(T\) линейно, если \(T(x+y)=T(x)+T(y)\) и \(T(\alpha x)=\alpha T(x)\). Оно полностью определяется образами базисных векторов.</p>
+      </div>
+
+      <div class="theory-item">
+        <h3>8. Ядро и образ</h3>
+        <p class="muted">Ядро — множество решений \(T(x)=0\). Образ — множество всех значений \(T(x)\). Верна формула:
+          <strong>dimV = dimKerT + dimImT</strong>.
+        </p>
+      </div>
+
+      <div class="theory-item">
+        <h3>9. Изоморфизмы</h3>
+        <p class="muted">Изоморфизм — биективное линейное отображение. Изоморфные пространства имеют одинаковую размерность.</p>
+      </div>
+
+      <div class="theory-item">
+        <h3>10. Изображающая матрица оператора</h3>
+        <p class="muted">Матрица оператора в паре базисов состоит из координат образов базисных векторов области определения в базисе области значений.</p>
+      </div>
+
+      <div class="theory-item">
+        <h3>11. Замена базиса</h3>
+        <p class="muted">При замене базиса координаты векторов и матрица оператора меняются по формулам преобразования. Матрица замены базиса обратима.</p>
+      </div>
+
+      <div class="theory-item">
+        <h3>12. Собственные значения</h3>
+        <p class="muted">Число \(\lambda\) называется собственным значением, если существует ненулевой вектор \(x\), такой что \(Ax=\lambda x\). Собственные значения находятся из характеристического многочлена.</p>
+      </div>
+
+      <div class="theory-item">
+        <h3>13. Собственные векторы и кратности</h3>
+        <p class="muted">Геометрическая кратность собственного значения — размерность ядра \(A-\lambda I\). Алгебраическая кратность — кратность корня характеристического многочлена. Всегда:
+          <strong>1 ≤ m<sub>g</sub>(\(\lambda\)) ≤ m<sub>a</sub>(\(\lambda\))</strong>.
+        </p>
+      </div>
+
+      <div class="theory-item">
+        <h3>14. Диагонализуемость</h3>
+        <p class="muted">Матрица диагонализуема тогда и только тогда, когда существует базис из её собственных векторов. Достаточно, чтобы у матрицы было \(n\) попарно различных собственных значений.</p>
+      </div>
+    </section>
+
+    <section id="definitions" class="section">
+      <h2>Обязательные определения и формулировки</h2>
+      <ol>
+        <li>Определение линейного пространства.</li>
+        <li>Определение подпространства.</li>
+        <li>Определение суммы подпространств.</li>
+        <li>Определение линейной зависимости и линейной независимости векторов.</li>
+        <li>Определение линейной независимости подпространств.</li>
+        <li>Определение базиса и размерности линейного пространства.</li>
+        <li>Определение линейного оператора.</li>
+        <li>Определение изображающей матрицы линейного оператора.</li>
+        <li>Определение оператора и матрицы замены базиса.</li>
+        <li>Правила преобразования координат вектора и изображающей матрицы оператора при замене базиса.</li>
+        <li>Определение характеристического полинома, собственных чисел, собственных векторов, алгебраической и геометрической кратностей.</li>
+        <li>Определение диагонализуемого оператора.</li>
+      </ol>
+
+      <div class="card">
+        <h3>Мини-шпаргалка</h3>
+        <ul>
+          <li><strong>Алгебраическая кратность</strong> = кратность корня характеристического многочлена.</li>
+          <li><strong>Геометрическая кратность</strong> = \(\dim \ker(A-\lambda I)\).</li>
+          <li><strong>Диагонализуемость</strong> ⇔ существует базис из собственных векторов.</li>
+          <li><strong>Формула размерностей</strong>: \(\dim(F+G)=\dim F+\dim G-\dim(F\cap G)\).</li>
+          <li><strong>Формула ранга и дефекта</strong>: \(\dim V=\dim \ker T+\dim \operatorname{Im}T\).</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="practice" class="section">
+      <h2>Тренировочный режим</h2>
+      <p class="muted">Здесь можно проходить случайные тесты и сразу смотреть результаты с пояснениями.</p>
+      <div class="controls">
+        <button class="btn-primary" onclick="loadPractice()">Сгенерировать тренировочный тест</button>
+      </div>
+      <div id="practiceContainer"></div>
+    </section>
+
+    <section id="exam" class="section">
+      <h2>Экзаменационный режим</h2>
+      <p class="muted">
+        Случайный вариант из 15 вопросов. Время ограничено. После завершения показывается итоговый балл.
+      </p>
+      <div class="controls">
+        <button class="btn-primary" onclick="startExam()">Начать экзамен</button>
+        <button class="btn-secondary" onclick="resetExam()">Сбросить</button>
+      </div>
+      <div id="examTimer" class="timer"></div>
+      <div id="examContainer"></div>
+    </section>
+  </div>
+
+  <script>
+    const questionBank = [
+      {
+        topic:"Линейные пространства",
+        question:"Какое свойство обязательно выполняется в линейном пространстве?",
+        options:["Замкнутость относительно сложения и умножения на скаляр","Все векторы имеют одинаковую длину","Пространство обязательно конечно","В нём только один базис"],
+        correct:0,
+        explanation:"Это одна из основных аксиом линейного пространства."
+      },
+      {
+        topic:"Подпространства",
+        question:"Чтобы непустое множество было подпространством, достаточно проверить...",
+        options:["наличие базиса","замкнутость относительно сложения и умножения на скаляр","что в нём не более 3 векторов","что оно конечно"],
+        correct:1,
+        explanation:"Это стандартный критерий подпространства."
+      },
+      {
+        topic:"Линейная зависимость",
+        question:"Система векторов линейно зависима, если...",
+        options:["все векторы различны","хотя бы один вектор выражается через остальные","все координаты положительны","число векторов чётно"],
+        correct:1,
+        explanation:"Это эквивалентный критерий линейной зависимости."
+      },
+      {
+        topic:"Линейная независимость",
+        question:"Система векторов линейно независима, если...",
+        options:["нулевая линейная комбинация возможна только при нулевых коэффициентах","все векторы единичные","они ортогональны","они лежат в одной плоскости"],
+        correct:0,
+        explanation:"Это точное определение линейной независимости."
+      },
+      {
+        topic:"Линейная оболочка",
+        question:"Линейная оболочка системы — это...",
+        options:["все линейные комбинации её векторов","только сами векторы","ортогональное дополнение","только базисные векторы"],
+        correct:0,
+        explanation:"По определению линейная оболочка — множество всех линейных комбинаций."
+      },
+      {
+        topic:"Базис",
+        question:"Базис — это система векторов, которая...",
+        options:["линейно независима и порождает пространство","обязательно ортонормирована","содержит ноль","всегда единственна"],
+        correct:0,
+        explanation:"Это определение базиса."
+      },
+      {
+        topic:"Размерность",
+        question:"Размерность конечномерного пространства — это...",
+        options:["число всех векторов","число векторов в любом базисе","число подпространств","ранг любой матрицы"],
+        correct:1,
+        explanation:"Размерность — количество векторов в базисе."
+      },
+      {
+        topic:"Сумма подпространств",
+        question:"Сумма F+G состоит из...",
+        options:["векторов, общих для F и G","векторов вида x+y, где x∈F, y∈G","только базисов F и G","всех ненулевых векторов"],
+        correct:1,
+        explanation:"Это определение суммы подпространств."
+      },
+      {
+        topic:"Формула размерностей",
+        question:"Выбери правильную формулу:",
+        options:["dim(F+G)=dimF+dimG","dim(F+G)=dimF+dimG-dim(F∩G)","dim(F∩G)=dimF+dimG","dim(F+G)=dim(F∩G)"],
+        correct:1,
+        explanation:"Это основная формула для суммы и пересечения подпространств."
+      },
+      {
+        topic:"Линейные отображения",
+        question:"Линейное отображение T удовлетворяет условию...",
+        options:["T(x+y)=T(x)+T(y), T(ax)=aT(x)","T(x)=x","T(0)=1","T сохраняет только длину"],
+        correct:0,
+        explanation:"Это определение линейности."
+      },
+      {
+        topic:"Ядро",
+        question:"Ядро линейного отображения — это...",
+        options:["все x, для которых T(x)=0","все значения T(x)","все собственные векторы","матрица оператора"],
+        correct:0,
+        explanation:"Это определение ядра."
+      },
+      {
+        topic:"Образ",
+        question:"Образ линейного отображения — это...",
+        options:["множество всех T(x)","только 0","множество базисов","матрица замены базиса"],
+        correct:0,
+        explanation:"Это определение образа."
+      },
+      {
+        topic:"Ранг и дефект",
+        question:"Какое равенство верно для T:V→W?",
+        options:["dimV=dimKerT+dimImT","dimW=dimKerT+dimImT","dimKerT=dimImT","dimV=dimW всегда"],
+        correct:0,
+        explanation:"Это теорема о ранге и дефекте."
+      },
+      {
+        topic:"Изоморфизмы",
+        question:"Изоморфизм — это...",
+        options:["биективное линейное отображение","любой оператор","нулевое отображение","матрица с единицами на диагонали"],
+        correct:0,
+        explanation:"Это определение изоморфизма."
+      },
+      {
+        topic:"Матрица оператора",
+        question:"Столбцы матрицы линейного оператора — это...",
+        options:["координаты образов базисных векторов","произвольные векторы","строки матрицы замены базиса","собственные значения"],
+        correct:0,
+        explanation:"Так строится матрица оператора."
+      },
+      {
+        topic:"Замена базиса",
+        question:"Матрица замены базиса должна быть...",
+        options:["невырожденной","нулевой","диагональной","симметричной"],
+        correct:0,
+        explanation:"Иначе она не была бы обратимой."
+      },
+      {
+        topic:"Собственные значения",
+        question:"Число λ — собственное значение матрицы A, если существует...",
+        options:["ненулевой x: Ax=λx","любой x: Ax=0","нулевой x: Ax=λx","det(A)=λ всегда"],
+        correct:0,
+        explanation:"Это определение собственного значения."
+      },
+      {
+        topic:"Характеристический многочлен",
+        question:"Характеристический многочлен обычно задают как...",
+        options:["det(A-λI)","A-λ","tr(A)-λ","det(A+λI) только"],
+        correct:0,
+        explanation:"Стандартно используют det(A-λI) или det(λI-A)."
+      },
+      {
+        topic:"Алгебраическая кратность",
+        question:"Алгебраическая кратность собственного значения — это...",
+        options:["кратность корня характеристического многочлена","размерность ядра A-λI","число строк матрицы","след матрицы"],
+        correct:0,
+        explanation:"Это определение алгебраической кратности."
+      },
+      {
+        topic:"Геометрическая кратность",
+        question:"Геометрическая кратность собственного значения λ равна...",
+        options:["dim Ker(A-λI)","det(A-λI)","рангу A","размерности всей матрицы"],
+        correct:0,
+        explanation:"Это размерность собственного подпространства."
+      },
+      {
+        topic:"Связь кратностей",
+        question:"Всегда верно, что...",
+        options:["m_g(λ) ≤ m_a(λ)","m_g(λ) > m_a(λ)","m_g(λ)=0","m_a(λ)=1 всегда"],
+        correct:0,
+        explanation:"Геометрическая кратность не превосходит алгебраическую."
+      },
+      {
+        topic:"Собственные векторы",
+        question:"Собственные векторы для различных собственных значений...",
+        options:["линейно независимы","всегда зависимы","всегда ортогональны","совпадают"],
+        correct:0,
+        explanation:"Это важная теорема."
+      },
+      {
+        topic:"Диагонализуемость",
+        question:"Матрица диагонализуема тогда и только тогда, когда...",
+        options:["существует базис из собственных векторов","она квадратная","у неё есть след","у неё есть определитель"],
+        correct:0,
+        explanation:"Это критерий диагонализуемости."
+      },
+      {
+        topic:"Достаточное условие диагонализуемости",
+        question:"Если матрица n×n имеет n различных собственных значений, то она...",
+        options:["диагонализуема","вырождена","нулевая","необязательно квадратная"],
+        correct:0,
+        explanation:"Различные собственные значения дают линейно независимые собственные векторы."
+      },
+      {
+        topic:"Пример кратности",
+        question:"Если χ(λ)=(λ-2)^3(λ+1), то алгебраическая кратность λ=2 равна...",
+        options:["3","2","1","4"],
+        correct:0,
+        explanation:"Корень λ=2 имеет кратность 3."
+      },
+      {
+        topic:"Пример геометрической кратности",
+        question:"Если Ker(A-5I) одномерно, то геометрическая кратность λ=5 равна...",
+        options:["1","5","0","2 всегда"],
+        correct:0,
+        explanation:"Геометрическая кратность равна размерности ядра."
+      }
+    ];
+
+    function showTab(id, btn){
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+
+    function activateTabById(id){
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      const buttons = document.querySelectorAll('.tab-btn');
+      if(id === 'home') buttons[0].classList.add('active');
+      if(id === 'theory') buttons[1].classList.add('active');
+      if(id === 'definitions') buttons[2].classList.add('active');
+      if(id === 'practice') buttons[3].classList.add('active');
+      if(id === 'exam') buttons[4].classList.add('active');
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+
+    function shuffle(arr){
+      const a = [...arr];
+      for(let i=a.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1));
+        [a[i],a[j]]=[a[j],a[i]];
+      }
+      return a;
+    }
+
+    let practiceQuestions = [];
+
+    function loadPractice(){
+      practiceQuestions = shuffle(questionBank).slice(0,10);
+      const c = document.getElementById('practiceContainer');
+
+      let html = '';
+      practiceQuestions.forEach((q, index) => {
+        html += `
+          <div class="question">
+            <div class="badge">${q.topic}</div>
+            <h3>${index+1}. ${q.question}</h3>
+            <div class="options">
+              ${q.options.map((opt, i) => `
+                <div class="option">
+                  <label>
+                    <input type="radio" name="practice-${index}" value="${i}">
+                    ${opt}
+                  </label>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      });
+
+      html += `
+        <div class="controls">
+          <button class="btn-primary" onclick="checkPractice()">Проверить</button>
+          <button class="btn-secondary" onclick="loadPractice()">Новый тренировочный вариант</button>
+        </div>
+        <div id="practiceResult" class="result"></div>
+      `;
+
+      c.innerHTML = html;
+    }
+
+    function checkPractice(){
+      let score = 0;
+      let review = '';
+
+      practiceQuestions.forEach((q, index) => {
+        const selected = document.querySelector(`input[name="practice-${index}"]:checked`);
+        const val = selected ? Number(selected.value) : null;
+        const ok = val === q.correct;
+        if(ok) score++;
+
+        review += `
+          <div class="review-item">
+            <div class="badge">${q.topic}</div>
+            <div><strong>${index+1}. ${q.question}</strong></div>
+            <div class="small" style="margin-top:8px;">
+              Ваш ответ:
+              ${
+                val === null
+                ? `<span class="wrong">не выбран</span>`
+                : `<span class="${ok ? 'correct':'wrong'}">${q.options[val]}</span>`
+              }
+            </div>
+            <div class="small" style="margin-top:6px;">
+              Правильный ответ: <span class="correct">${q.options[q.correct]}</span>
+            </div>
+            <div class="small" style="margin-top:8px;">${q.explanation}</div>
+          </div>
+        `;
+      });
+
+      const percent = Math.round(score / practiceQuestions.length * 100);
+      document.getElementById('practiceResult').innerHTML = `
+        <div class="score">Результат: ${score}/${practiceQuestions.length} (${percent}%)</div>
+        ${review}
+      `;
+      document.getElementById('practiceResult').scrollIntoView({behavior:'smooth'});
+    }
+
+    let examQuestions = [];
+    let examTime = 15 * 60;
+    let examInterval = null;
+    let examRunning = false;
+
+    function startExam(){
+      examQuestions = shuffle(questionBank).slice(0,15);
+      examTime = 15 * 60;
+      examRunning = true;
+      renderExam();
+      startTimer();
+    }
+
+    function renderExam(){
+      const c = document.getElementById('examContainer');
+      let html = '';
+
+      examQuestions.forEach((q, index) => {
+        html += `
+          <div class="question">
+            <div class="badge">${q.topic}</div>
+            <h3>${index+1}. ${q.question}</h3>
+            <div class="options">
+              ${q.options.map((opt, i) => `
+                <div class="option">
+                  <label>
+                    <input type="radio" name="exam-${index}" value="${i}">
+                    ${opt}
+                  </label>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      });
+
+      html += `
+        <div class="controls">
+          <button class="btn-primary" onclick="finishExam()">Завершить экзамен</button>
+        </div>
+        <div id="examResult" class="result"></div>
+      `;
+
+      c.innerHTML = html;
+      updateTimer();
+    }
+
+    function startTimer(){
+      clearInterval(examInterval);
+      updateTimer();
+
+      examInterval = setInterval(() => {
+        examTime--;
+        updateTimer();
+
+        if(examTime <= 0){
+          clearInterval(examInterval);
+          finishExam(true);
+        }
+      }, 1000);
+    }
+
+    function updateTimer(){
+      const min = String(Math.floor(examTime / 60)).padStart(2,'0');
+      const sec = String(examTime % 60).padStart(2,'0');
+      document.getElementById('examTimer').textContent = examRunning ? `Оставшееся время: ${min}:${sec}` : '';
+    }
+
+    function finishExam(auto=false){
+      if(!examRunning) return;
+      examRunning = false;
+      clearInterval(examInterval);
+      document.getElementById('examTimer').textContent = auto ? 'Время вышло. Экзамен завершён.' : 'Экзамен завершён.';
+
+      let score = 0;
+      let review = '';
+
+      examQuestions.forEach((q, index) => {
+        const selected = document.querySelector(`input[name="exam-${index}"]:checked`);
+        const val = selected ? Number(selected.value) : null;
+        const ok = val === q.correct;
+        if(ok) score++;
+
+        review += `
+          <div class="review-item">
+            <div><strong>${index+1}. ${q.question}</strong></div>
+            <div class="small" style="margin-top:6px;">
+              Ваш ответ:
+              ${
+                val === null
+                ? `<span class="wrong">не выбран</span>`
+                : `<span class="${ok ? 'correct':'wrong'}">${q.options[val]}</span>`
+              }
+            </div>
+            <div class="small" style="margin-top:6px;">
+              Правильный ответ: <span class="correct">${q.options[q.correct]}</span>
+            </div>
+          </div>
+        `;
+      });
+
+      const percent = Math.round(score / examQuestions.length * 100);
+      let verdict = '';
+      if(percent >= 86) verdict = 'Отлично';
+      else if(percent >= 70) verdict = 'Хорошо';
+      else if(percent >= 50) verdict = 'Удовлетворительно';
+      else verdict = 'Нужно повторить темы';
+
+      document.getElementById('examResult').innerHTML = `
+        <div class="score">Итог: ${score}/${examQuestions.length} (${percent}%)</div>
+        <p class="muted"><strong>Оценка:</strong> ${verdict}</p>
+        <details>
+          <summary style="cursor:pointer; margin-bottom:12px;">Показать правильные ответы</summary>
+          ${review}
+        </details>
+      `;
+
+      document.getElementById('examResult').scrollIntoView({behavior:'smooth'});
+    }
+
+    function resetExam(){
+      examRunning = false;
+      clearInterval(examInterval);
+      document.getElementById('examTimer').textContent = '';
+      document.getElementById('examContainer').innerHTML = '';
+    }
+  </script>
+</body>
+</html>
